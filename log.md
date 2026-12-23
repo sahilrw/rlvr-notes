@@ -20,3 +20,8 @@ did: first grpo run. qwen2.5-0.5b-instruct on gsm8k, 500 steps on a kaggle t4, r
 - length went down a bit (189 -> 176 tokens). answers cut off at the limit score 0, so the model learnt to finish within it (clipped answers 25% -> 15%). answers that finished on their own also got slightly shorter (169 -> 163)
 - entropy went down (0.43 -> 0.32): less variety in answers. similar answers -> same reward in a group -> zero std -> no gradient
 next: log all-wrong vs all-right groups separately
+
+## 2026-12-24
+read: dapo
+learnt: 4 fixes on top of grpo. clip-higher: the clip limits growth relative to the old prob, so it mostly restrains low-prob tokens. raising only the upper clip lets them grow faster, keeps entropy from falling, keeps diversity. dynamic sampling: oversample and drop std 0 groups so every prompt gives a gradient. token-level loss: long responses aren't underweighted. overlong shaping: mask truncated samples or ramp a penalty near max length instead of a flat penalty.
+3 of the 4 fixes target what my baseline run showed: entropy dropping, ~30% zero-std groups, answers cut off at max length.
