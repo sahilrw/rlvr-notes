@@ -25,3 +25,17 @@ next: log all-wrong vs all-right groups separately
 read: dapo
 learnt: 4 fixes on top of grpo. clip-higher: the clip limits growth relative to the old prob, so it mostly restrains low-prob tokens. raising only the upper clip lets them grow faster, keeps entropy from falling, keeps diversity. dynamic sampling: oversample and drop std 0 groups so every prompt gives a gradient. token-level loss: long responses aren't underweighted. overlong shaping: mask truncated samples or ramp a penalty near max length instead of a flat penalty.
 3 of the 4 fixes target what my baseline run showed: entropy dropping, ~30% zero-std groups, answers cut off at max length.
+
+## 2026-12-24
+did: run b, dr grpo (loss_type dr_grpo, no std scaling). everything else same as the baseline
+- reward 31% -> 45% (first vs last 50 steps), lower than the baseline's 55%
+- zero std fell (35% -> 25%), entropy fell less (0.46 -> 0.39), length went up (177 -> 188), clipped answers stayed at ~24%, kl flat at ~0.04
+- open: why it learned slower. one seed, so not "worse" yet
+
+## 2026-12-25
+did: run a, dynamic sampling. wrote a grpo trainer subclass: drop groups with std 0, refill with new questions (max 3 retries). everything else same as the baseline
+- reward 36% -> 59%, best of the three runs. clipped answers 22% -> 12%
+- zero std hypothesis confirmed: all-wrong groups 27% -> 10%, all-right 6% -> 20%, total stays ~30%. the model got better, so hard questions stopped being all wrong while easy ones became all right
+- entropy fell the most (0.37 -> 0.28). in the baseline ~30% of groups had zero std, they still count in the loss average and dilute the update. dynamic sampling replaces them with mixed groups, so every step pushes the model towards correct answers and sharpens it faster
+- cost: ~1 retry per step, 4h40m vs ~2h45m. part of the gain is more compute. one seed
+next: dynamic sampling + clip-higher (epsilon_high 0.28), to see if entropy holds
