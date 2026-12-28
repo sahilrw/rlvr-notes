@@ -1,0 +1,5 @@
+[project]
+name = "passk"
+version = "0"
+requires-python = ">=3.10"
+dependencies = ["pytest", "torch", "transformers", "datasets"]
