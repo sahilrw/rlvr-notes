@@ -30,7 +30,7 @@ learnt: 4 fixes on top of grpo. clip-higher: the clip limits growth relative to 
 did: run b, dr grpo (loss_type dr_grpo, no std scaling). everything else same as the baseline
 - reward 31% -> 45% (first vs last 50 steps), lower than the baseline's 55%
 - zero std fell (35% -> 25%), entropy fell less (0.46 -> 0.39), length went up (177 -> 188), clipped answers stayed at ~24%, kl flat at ~0.04
-- open: why it learned slower. one seed, so not "worse" yet
+- why it learned slower: without the std division the advantage isn't scaled up, so updates are smaller and learning slower at the same lr. one seed, so not "worse" yet
 
 ## 2026-12-25
 did: run a, dynamic sampling. wrote a grpo trainer subclass: drop groups with std 0, refill with new questions (max 3 retries). everything else same as the baseline
